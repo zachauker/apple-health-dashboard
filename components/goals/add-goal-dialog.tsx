@@ -49,15 +49,15 @@ export function AddGoalDialog({ year, onAdded }: { year: number; onAdded: () => 
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm">Add Goal</Button>
+      <DialogTrigger className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium h-8 px-3 bg-primary text-primary-foreground shadow hover:bg-primary/90 transition-colors">
+        Add Goal
       </DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add {year} Goal</DialogTitle></DialogHeader>
         <div className="space-y-4 pt-2">
           <div className="space-y-1.5">
             <Label>Metric</Label>
-            <Select value={metric} onValueChange={setMetric}>
+            <Select value={metric} onValueChange={v => { if (v != null) setMetric(v) }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{METRICS.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
             </Select>
@@ -68,7 +68,7 @@ export function AddGoalDialog({ year, onAdded }: { year: number; onAdded: () => 
           </div>
           <div className="space-y-1.5">
             <Label>Workout Type (optional)</Label>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <Select value={typeFilter} onValueChange={v => { if (v != null) setTypeFilter(v) }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
             </Select>

@@ -8,7 +8,8 @@ export function RouteMap({ points }: { points: WorkoutRoute[] }) {
 
   useEffect(() => {
     if (!points.length || !containerRef.current) return
-    let map: { remove: () => void } | null = null
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let map: any = null
 
     import('mapbox-gl').then(({ default: mapboxgl }) => {
       mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN!
@@ -35,6 +36,7 @@ export function RouteMap({ points }: { points: WorkoutRoute[] }) {
         })
       })
     })
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     return () => { map?.remove() }
   }, [points])
 

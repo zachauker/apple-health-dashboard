@@ -18,7 +18,7 @@ export function HRGraph({ samples, startDate }: { samples: HeartRateSample[]; st
         <AreaChart data={data}>
           <XAxis dataKey="min" unit="m" tick={{ fontSize: 11 }} />
           <YAxis tick={{ fontSize: 11 }} unit=" bpm" domain={['auto', 'auto']} />
-          <Tooltip formatter={(v: number) => [`${v} bpm`, 'HR']} labelFormatter={(l: number) => `${l} min`} />
+          <Tooltip formatter={(v) => [`${v} bpm`, 'HR']} labelFormatter={(l) => `${l} min`} />
           <Area type="monotone" dataKey="bpm" stroke="#ef4444" fill="#ef444420" strokeWidth={1.5} dot={false} />
         </AreaChart>
       </ResponsiveContainer>
