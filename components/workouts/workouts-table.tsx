@@ -1,11 +1,13 @@
 'use client'
 
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Workout } from '@/lib/supabase/types'
 import { workoutTypeLabel, metersToMiles, secondsToHms, mpsToMinPerMile, formatPace } from '@/lib/utils/units'
 
 export function WorkoutsTable({ workouts }: { workouts: Workout[] }) {
+  const router = useRouter()
+
   return (
     <Table>
       <TableHeader>
@@ -21,12 +23,12 @@ export function WorkoutsTable({ workouts }: { workouts: Workout[] }) {
       </TableHeader>
       <TableBody>
         {workouts.map(w => (
-          <TableRow key={w.id} className="cursor-pointer hover:bg-accent">
-            <TableCell>
-              <Link href={`/workouts/${w.id}`} className="block">
-                {new Date(w.start_date).toLocaleDateString()}
-              </Link>
-            </TableCell>
+          <TableRow
+            key={w.id}
+            className="cursor-pointer hover:bg-accent"
+            onClick={() => router.push(`/workouts/${w.id}`)}
+          >
+            <TableCell>{new Date(w.start_date).toLocaleDateString()}</TableCell>
             <TableCell>{workoutTypeLabel(w.workout_type)}</TableCell>
             <TableCell>{w.distance_meters ? `${metersToMiles(w.distance_meters).toFixed(2)} mi` : '—'}</TableCell>
             <TableCell>{w.duration_seconds ? secondsToHms(w.duration_seconds) : '—'}</TableCell>
