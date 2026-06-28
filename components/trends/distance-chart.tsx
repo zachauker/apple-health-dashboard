@@ -24,7 +24,8 @@ export function DistanceChart({ workouts }: { workouts: Workout[] }) {
         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
         <XAxis dataKey="week" tick={{ fontSize: 10 }} />
         <YAxis tick={{ fontSize: 11 }} unit=" mi" />
-        <Tooltip formatter={(v: number) => [`${v} mi`, 'Distance']} />
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <Tooltip formatter={(v: any) => [`${v ?? ''} mi`, 'Distance']} />
         <Bar dataKey="miles" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>

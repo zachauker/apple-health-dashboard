@@ -39,7 +39,8 @@ export function PaceSparkline() {
         <ResponsiveContainer width="100%" height={80}>
           <LineChart data={data}>
             <Line type="monotone" dataKey="pace" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-            <Tooltip formatter={(v: number) => formatPace(v)} labelFormatter={l => String(l)} />
+            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+            <Tooltip formatter={(v: any) => (typeof v === 'number' ? formatPace(v) : String(v ?? ''))} labelFormatter={l => String(l)} />
           </LineChart>
         </ResponsiveContainer>
       </CardContent>

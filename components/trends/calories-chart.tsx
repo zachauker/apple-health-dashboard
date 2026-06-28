@@ -20,7 +20,8 @@ export function CaloriesChart({ workouts }: { workouts: Workout[] }) {
         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
         <XAxis dataKey="week" tick={{ fontSize: 10 }} />
         <YAxis tick={{ fontSize: 11 }} />
-        <Tooltip formatter={(v: number) => [`${v} cal`, 'Active Calories']} />
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <Tooltip formatter={(v: any) => [`${v ?? ''} cal`, 'Active Calories']} />
         <Bar dataKey="cal" fill="#f97316" radius={[3, 3, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>

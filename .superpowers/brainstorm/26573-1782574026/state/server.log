@@ -1,0 +1,7 @@
+{"type":"server-started","port":60522,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:60522","screen_dir":"/Users/zacharyauker/Development/apple-health-dashboard/.superpowers/brainstorm/26573-1782574026/content","state_dir":"/Users/zacharyauker/Development/apple-health-dashboard/.superpowers/brainstorm/26573-1782574026/state"}
+{"type":"screen-added","file":"/Users/zacharyauker/Development/apple-health-dashboard/.superpowers/brainstorm/26573-1782574026/content/architecture.html"}
+{"type":"screen-added","file":"/Users/zacharyauker/Development/apple-health-dashboard/.superpowers/brainstorm/26573-1782574026/content/data-model.html"}
+{"type":"screen-added","file":"/Users/zacharyauker/Development/apple-health-dashboard/.superpowers/brainstorm/26573-1782574026/content/data-model-v2.html"}
+{"type":"screen-added","file":"/Users/zacharyauker/Development/apple-health-dashboard/.superpowers/brainstorm/26573-1782574026/content/pages-layout.html"}
+{"type":"screen-added","file":"/Users/zacharyauker/Development/apple-health-dashboard/.superpowers/brainstorm/26573-1782574026/content/period-goals.html"}
+{"type":"server-stopped","reason":"idle timeout"}

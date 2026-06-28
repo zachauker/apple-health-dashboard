@@ -20,7 +20,8 @@ export function PaceChart({ workouts }: { workouts: Workout[] }) {
         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
         <YAxis reversed tickFormatter={formatPace} domain={['auto', 'auto']} tick={{ fontSize: 11 }} />
-        <Tooltip formatter={(v: number) => [formatPace(v), 'Pace']} />
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <Tooltip formatter={(v: any) => [typeof v === 'number' ? formatPace(v) : String(v ?? ''), 'Pace']} />
         <Line type="monotone" dataKey="pace" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 3 }} />
       </LineChart>
     </ResponsiveContainer>

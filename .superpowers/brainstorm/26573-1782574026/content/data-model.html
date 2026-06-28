@@ -1,0 +1,95 @@
+<h2>Database Schema</h2>
+<p class="subtitle">Three tables — workout aggregates, heart rate time-series, and GPS routes</p>
+
+<div style="display: flex; flex-direction: column; gap: 20px; margin-top: 24px;">
+
+  <!-- workouts table (primary) -->
+  <div style="border: 2px solid var(--accent, #6366f1); border-radius: 12px; overflow: hidden;">
+    <div style="background: var(--accent, #6366f1); color: white; padding: 10px 18px; font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center;">
+      <span>workouts</span>
+      <span style="font-weight: 400; font-size: 12px; opacity: 0.85;">Primary table — one row per workout</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0;">
+      <div style="padding: 14px 18px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Identity</div>
+        <div style="font-family: monospace; font-size: 13px; line-height: 2;">
+          <span style="color: var(--accent, #6366f1);">id</span> uuid PK<br>
+          <span style="color: var(--accent, #6366f1);">apple_id</span> text UNIQUE<br>
+          <span style="color: var(--text-muted);">source_name</span> text
+        </div>
+      </div>
+      <div style="padding: 14px 18px; border-bottom: 1px solid var(--border);">
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Classification</div>
+        <div style="font-family: monospace; font-size: 13px; line-height: 2;">
+          <span style="color: var(--text-muted);">workout_type</span> text<br>
+          <span style="color: var(--text-muted);">start_date</span> timestamptz<br>
+          <span style="color: var(--text-muted);">end_date</span> timestamptz
+        </div>
+      </div>
+      <div style="padding: 14px 18px; border-right: 1px solid var(--border);">
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Performance</div>
+        <div style="font-family: monospace; font-size: 13px; line-height: 2;">
+          <span style="color: var(--text-muted);">duration_seconds</span> int<br>
+          <span style="color: var(--text-muted);">distance_meters</span> numeric<br>
+          <span style="color: var(--text-muted);">active_calories</span> numeric<br>
+          <span style="color: var(--text-muted);">avg_pace_sec_per_km</span> numeric<br>
+          <span style="color: var(--text-muted);">elevation_gain</span> numeric
+        </div>
+      </div>
+      <div style="padding: 14px 18px;">
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Biometrics + Extra</div>
+        <div style="font-family: monospace; font-size: 13px; line-height: 2;">
+          <span style="color: var(--text-muted);">avg_heart_rate</span> numeric<br>
+          <span style="color: var(--text-muted);">max_heart_rate</span> numeric<br>
+          <span style="color: var(--text-muted);">avg_cadence</span> numeric<br>
+          <span style="color: var(--text-muted);">swim_stroke_count</span> int<br>
+          <span style="color: var(--text-muted);">metadata</span> jsonb
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two child tables -->
+  <div style="display: flex; gap: 16px;">
+
+    <div style="flex: 1; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;">
+      <div style="background: var(--surface-2); padding: 10px 16px; font-weight: 700; font-size: 13px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;">
+        <span>heart_rate_samples</span>
+        <span style="font-weight: 400; font-size: 11px; color: var(--text-muted);">per-workout HR timeline</span>
+      </div>
+      <div style="padding: 12px 16px; font-family: monospace; font-size: 12px; line-height: 2; color: var(--text-muted);">
+        <span style="color: var(--accent, #6366f1);">id</span> uuid PK<br>
+        <span style="color: var(--accent, #6366f1);">workout_id</span> uuid FK<br>
+        <span>sampled_at</span> timestamptz<br>
+        <span>bpm</span> int
+      </div>
+      <div style="padding: 8px 16px 12px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border);">
+        Powers the heart rate graph on the per-workout detail page
+      </div>
+    </div>
+
+    <div style="flex: 1; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;">
+      <div style="background: var(--surface-2); padding: 10px 16px; font-weight: 700; font-size: 13px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;">
+        <span>workout_routes</span>
+        <span style="font-weight: 400; font-size: 11px; color: var(--text-muted);">GPS path data</span>
+      </div>
+      <div style="padding: 12px 16px; font-family: monospace; font-size: 12px; line-height: 2; color: var(--text-muted);">
+        <span style="color: var(--accent, #6366f1);">id</span> uuid PK<br>
+        <span style="color: var(--accent, #6366f1);">workout_id</span> uuid FK<br>
+        <span>latitude</span> numeric<br>
+        <span>longitude</span> numeric<br>
+        <span>altitude</span> numeric<br>
+        <span>recorded_at</span> timestamptz
+      </div>
+      <div style="padding: 8px 16px 12px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border);">
+        Powers the route map on run/walk workout detail pages
+      </div>
+    </div>
+
+  </div>
+
+  <div style="padding: 14px 18px; background: var(--surface-2); border-radius: 8px; font-size: 13px;">
+    <strong>Deduplication:</strong> <code style="font-size: 12px; background: var(--surface-1); padding: 2px 6px; border-radius: 4px;">apple_id</code> is Apple's internal UUID for each workout — importing the same export twice won't create duplicates. <code style="font-size: 12px; background: var(--surface-1); padding: 2px 6px; border-radius: 4px;">metadata jsonb</code> captures sport-specific fields (swim laps, SWOLF, strength sets) without requiring extra columns.
+  </div>
+
+</div>
