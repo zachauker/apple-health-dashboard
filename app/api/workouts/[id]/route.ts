@@ -12,7 +12,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     supabase.from('workout_routes').select('latitude,longitude,altitude_m,recorded_at').eq('workout_id', id).order('recorded_at'),
   ])
 
-  if (workoutRes.error) return NextResponse.json({ error: workoutRes.error.message }, { status: 404 })
+  if (workoutRes.error) {
+    const status = workoutRes.error.code === 'PGRST116' ? 404 : 500
+    return NextResponse.json({ error: workoutRes.error.message }, { status })
+  }
 
   return NextResponse.json({
     workout: workoutRes.data,

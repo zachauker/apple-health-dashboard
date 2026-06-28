@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
     .gte('start_date', start)
     .lte('start_date', end)
 
+  const dayOfYear = Math.max(1, Math.floor((Date.now() - new Date(`${year}-01-01`).getTime()) / 86400000) + 1)
   const goalsWithProgress = (goals ?? []).map(goal => {
     const filtered = (workouts ?? []).filter(w =>
       !goal.workout_type_filter || w.workout_type === goal.workout_type_filter
@@ -38,7 +39,6 @@ export async function GET(req: NextRequest) {
         break
     }
 
-    const dayOfYear = Math.max(1, Math.floor((Date.now() - new Date(`${year}-01-01`).getTime()) / 86400000) + 1)
     const projectedYearEnd = (current / dayOfYear) * 365
     const onPace = projectedYearEnd >= goal.target_value
 
