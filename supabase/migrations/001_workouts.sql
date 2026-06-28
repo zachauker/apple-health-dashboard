@@ -25,3 +25,5 @@ create table workouts (
 
 create index workouts_start_date_idx on workouts (start_date desc);
 create index workouts_type_idx on workouts (workout_type);
+
+create index workouts_type_date_idx on workouts (workout_type, start_date desc);
