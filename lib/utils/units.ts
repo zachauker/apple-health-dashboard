@@ -9,8 +9,9 @@ export function mpsToMinPerMile(mps: number): number {
 }
 
 export function formatPace(minPerMile: number): string {
-  const mins = Math.floor(minPerMile)
-  const secs = Math.round((minPerMile - mins) * 60)
+  let mins = Math.floor(minPerMile)
+  let secs = Math.round((minPerMile - mins) * 60)
+  if (secs === 60) { mins++; secs = 0 }
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 

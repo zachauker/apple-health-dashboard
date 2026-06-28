@@ -10,14 +10,16 @@ describe('periodToDateRange', () => {
 
   it('returns last 7 days for "week"', () => {
     const now = new Date('2026-06-28T12:00:00Z')
-    const { start } = periodToDateRange('week', now)
+    const { start, end } = periodToDateRange('week', now)
     expect(new Date(start).toISOString().slice(0, 10)).toBe('2026-06-21')
+    expect(end).toBe('2026-06-28T23:59:59.999Z')
   })
 
   it('returns first to last of current month for "month"', () => {
     const now = new Date('2026-06-28T12:00:00Z')
-    const { start } = periodToDateRange('month', now)
-    expect(new Date(start).toISOString().slice(0, 10)).toBe('2026-06-01')
+    const { start, end } = periodToDateRange('month', now)
+    expect(start).toBe('2026-06-01T00:00:00.000Z')
+    expect(end).toBe('2026-06-30T23:59:59.999Z')
   })
 })
 
