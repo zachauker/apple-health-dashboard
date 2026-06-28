@@ -1,7 +1,10 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  /* config options here */
-};
+  webpack(config) {
+    config.output.workerChunkLoading = false
+    return config
+  },
+}
 
-export default nextConfig;
+export default nextConfig
