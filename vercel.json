@@ -1,0 +1,10 @@
+{
+  "functions": {
+    "app/api/import/batch/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/import/proxy-batch/route.ts": {
+      "maxDuration": 60
+    }
+  }
+}
