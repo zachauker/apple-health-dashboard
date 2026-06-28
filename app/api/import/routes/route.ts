@@ -1,17 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseServerClient } from '@/lib/supabase/server'
 import type { RoutePoint } from '@/workers/import.worker'
+import { isAuthorized } from '@/lib/import-auth'
 
 interface RoutePayload {
-  gpxPath: string
   workoutStartDate: string
   points: RoutePoint[]
-}
-
-function isAuthorized(req: NextRequest): boolean {
-  const apiKey = process.env.IMPORT_API_KEY
-  if (!apiKey) return false
-  return req.headers.get('authorization') === `Bearer ${apiKey}`
 }
 
 export async function POST(req: NextRequest) {
@@ -19,15 +13,30 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { workoutStartDate, points }: RoutePayload = await req.json()
+  let body: RoutePayload
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+  }
+
+  if (!body?.workoutStartDate || !Array.isArray(body?.points)) {
+    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+  }
+
+  const { workoutStartDate, points } = body
   const supabase = getSupabaseServerClient()
 
-  const { data: workout } = await supabase
+  const { data: workout, error: lookupErr } = await supabase
     .from('workouts')
     .select('id')
     .eq('start_date', workoutStartDate)
     .single()
 
+  if (lookupErr && lookupErr.code !== 'PGRST116') {
+    // PGRST116 = "not found" — that's fine, everything else is a real error
+    return NextResponse.json({ error: lookupErr.message }, { status: 500 })
+  }
   if (!workout) return NextResponse.json({ ok: true, skipped: true })
 
   const rows = points.map(p => ({

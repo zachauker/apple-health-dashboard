@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseServerClient } from '@/lib/supabase/server'
 import type { ParsedWorkout, ParsedHRSample, ParsedSwimLap } from '@/workers/import.worker'
+import { isAuthorized } from '@/lib/import-auth'
 
 interface BatchPayload {
   workouts: ParsedWorkout[]
@@ -8,18 +9,22 @@ interface BatchPayload {
   swimLaps: ParsedSwimLap[]
 }
 
-function isAuthorized(req: NextRequest): boolean {
-  const apiKey = process.env.IMPORT_API_KEY
-  if (!apiKey) return false
-  return req.headers.get('authorization') === `Bearer ${apiKey}`
-}
-
 export async function POST(req: NextRequest) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const body: BatchPayload = await req.json()
+  let body: BatchPayload
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+  }
+
+  if (!Array.isArray(body?.workouts) || !Array.isArray(body?.hrSamples) || !Array.isArray(body?.swimLaps)) {
+    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+  }
+
   const supabase = getSupabaseServerClient()
 
   // 1. Upsert workouts (strip gpx_path — not stored in DB)
@@ -34,6 +39,11 @@ export async function POST(req: NextRequest) {
 
   // 2. Fetch inserted workout IDs to link HR samples + swim laps
   const startDates = body.workouts.map(w => w.start_date)
+
+  if (startDates.length === 0) {
+    return NextResponse.json({ ok: true, inserted: 0 })
+  }
+
   const { data: insertedWorkouts, error: fetchErr } = await supabase
     .from('workouts')
     .select('id,start_date,end_date')
@@ -42,6 +52,8 @@ export async function POST(req: NextRequest) {
   if (fetchErr) return NextResponse.json({ error: fetchErr.message }, { status: 500 })
 
   const byStart = new Map((insertedWorkouts ?? []).map(w => [w.start_date, w]))
+
+  const warnings: string[] = []
 
   // 3. Upsert HR samples — match by timestamp overlap
   if (body.hrSamples.length > 0) {
@@ -57,7 +69,10 @@ export async function POST(req: NextRequest) {
         onConflict: 'workout_id,sampled_at',
         ignoreDuplicates: true,
       })
-      if (error) console.error('[import/batch] HR upsert error:', error.message)
+      if (error) {
+        console.error('[import/batch] HR upsert error:', error.message)
+        warnings.push(`HR upsert: ${error.message}`)
+      }
     }
   }
 
@@ -79,9 +94,12 @@ export async function POST(req: NextRequest) {
         onConflict: 'workout_id,lap_number',
         ignoreDuplicates: true,
       })
-      if (error) console.error('[import/batch] swim lap upsert error:', error.message)
+      if (error) {
+        console.error('[import/batch] swim lap upsert error:', error.message)
+        warnings.push(`Swim lap upsert: ${error.message}`)
+      }
     }
   }
 
-  return NextResponse.json({ ok: true, inserted: body.workouts.length })
+  return NextResponse.json({ ok: true, inserted: body.workouts.length, ...(warnings.length ? { warnings } : {}) })
 }
